@@ -12,6 +12,7 @@ target_link_libraries(titan_voice_manager PUBLIC
     titan::audio_core
     titan::oscillator_engines
     titan::modulation_system
+    titan::filter_modules
 )
 
 target_compile_features(titan_voice_manager PUBLIC cxx_std_20)

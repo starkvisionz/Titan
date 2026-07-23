@@ -21,6 +21,20 @@ Waveform waveformFromChoice(int choice) noexcept
         default: return Waveform::Saw;
     }
 }
+
+using FilterMode = filters::StateVariableFilter::Mode;
+
+FilterMode filterModeFromChoice(int choice) noexcept
+{
+    switch (choice)
+    {
+        case 0:  return FilterMode::LowPass;
+        case 1:  return FilterMode::HighPass;
+        case 2:  return FilterMode::BandPass;
+        case 3:  return FilterMode::Notch;
+        default: return FilterMode::LowPass;
+    }
+}
 } // namespace
 
 TitanAudioProcessor::TitanAudioProcessor()
@@ -50,6 +64,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout TitanAudioProcessor::createP
         NormalisableRange<float>(0.0f, 1.0f, 0.0f), 0.80f));
     layout.add(std::make_unique<AudioParameterFloat>(
         ParameterID{kParamRelease, 1}, "Release", secondsRange, 0.20f));
+
+    layout.add(std::make_unique<AudioParameterChoice>(
+        ParameterID{kParamFilterType, 1}, "Filter Type",
+        StringArray{"Low Pass", "High Pass", "Band Pass", "Notch"}, 0));
+    // Cutoff 20 Hz .. 20 kHz on a logarithmic taper.
+    layout.add(std::make_unique<AudioParameterFloat>(
+        ParameterID{kParamCutoff, 1}, "Cutoff",
+        NormalisableRange<float>(20.0f, 20000.0f, 0.0f, 0.25f), 20000.0f));
+    layout.add(std::make_unique<AudioParameterFloat>(
+        ParameterID{kParamResonance, 1}, "Resonance",
+        NormalisableRange<float>(0.0f, 1.0f, 0.0f), 0.0f));
 
     layout.add(std::make_unique<AudioParameterFloat>(
         ParameterID{kParamGain, 1}, "Master Gain",
@@ -89,6 +114,12 @@ void TitanAudioProcessor::pushParametersToEngine()
     env.sustainLevel   = apvts_.getRawParameterValue(kParamSustain)->load();
     env.releaseSeconds = apvts_.getRawParameterValue(kParamRelease)->load();
     voiceManager_.setEnvelopeParameters(env);
+
+    const int filterChoice =
+        static_cast<int>(apvts_.getRawParameterValue(kParamFilterType)->load());
+    voiceManager_.setFilterMode(filterModeFromChoice(filterChoice));
+    voiceManager_.setFilterCutoff(apvts_.getRawParameterValue(kParamCutoff)->load());
+    voiceManager_.setFilterResonance(apvts_.getRawParameterValue(kParamResonance)->load());
 }
 
 void TitanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,

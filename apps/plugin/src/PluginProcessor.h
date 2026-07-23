@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "titan/audio_core/SmoothedValue.h"
+#include "titan/filters/StateVariableFilter.h"
 #include "titan/oscillators/VirtualAnalogOscillator.h"
 #include "titan/voice_manager/VoiceManager.h"
 
@@ -46,12 +47,15 @@ public:
     juce::AudioProcessorValueTreeState& getValueTreeState() { return apvts_; }
 
     // Parameter identifiers, shared with the editor.
-    static constexpr const char* kParamWaveform = "waveform";
-    static constexpr const char* kParamAttack   = "attack";
-    static constexpr const char* kParamDecay    = "decay";
-    static constexpr const char* kParamSustain  = "sustain";
-    static constexpr const char* kParamRelease  = "release";
-    static constexpr const char* kParamGain     = "gain";
+    static constexpr const char* kParamWaveform   = "waveform";
+    static constexpr const char* kParamAttack     = "attack";
+    static constexpr const char* kParamDecay      = "decay";
+    static constexpr const char* kParamSustain    = "sustain";
+    static constexpr const char* kParamRelease    = "release";
+    static constexpr const char* kParamGain       = "gain";
+    static constexpr const char* kParamFilterType = "filterType";
+    static constexpr const char* kParamCutoff     = "cutoff";
+    static constexpr const char* kParamResonance  = "resonance";
 
 private:
     juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();

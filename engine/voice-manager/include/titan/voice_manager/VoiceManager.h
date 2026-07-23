@@ -29,6 +29,9 @@ public:
             voice.prepare(sampleRate);
             voice.setWaveform(waveform_);
             voice.setEnvelopeParameters(envParams_);
+            voice.setFilterCutoff(filterCutoff_);
+            voice.setFilterResonance(filterResonance_);
+            voice.setFilterMode(filterMode_);
         }
     }
 
@@ -46,6 +49,27 @@ public:
         envParams_ = params;
         for (auto& voice : voices_)
             voice.setEnvelopeParameters(params);
+    }
+
+    void setFilterCutoff(double cutoffHz) noexcept
+    {
+        filterCutoff_ = cutoffHz;
+        for (auto& voice : voices_)
+            voice.setFilterCutoff(cutoffHz);
+    }
+
+    void setFilterResonance(double resonance) noexcept
+    {
+        filterResonance_ = resonance;
+        for (auto& voice : voices_)
+            voice.setFilterResonance(resonance);
+    }
+
+    void setFilterMode(filters::StateVariableFilter::Mode mode) noexcept
+    {
+        filterMode_ = mode;
+        for (auto& voice : voices_)
+            voice.setFilterMode(mode);
     }
 
     /// Start a note, allocating (or stealing) a voice. RT-safe.
@@ -132,6 +156,11 @@ private:
     oscillators::VirtualAnalogOscillator::Waveform waveform_ =
         oscillators::VirtualAnalogOscillator::Waveform::Saw;
     modulation::AdsrEnvelope::Parameters envParams_{};
+
+    double filterCutoff_    = 20000.0;
+    double filterResonance_ = 0.0;
+    filters::StateVariableFilter::Mode filterMode_ =
+        filters::StateVariableFilter::Mode::LowPass;
 
     std::array<Voice, MaxVoices> voices_{};
 };

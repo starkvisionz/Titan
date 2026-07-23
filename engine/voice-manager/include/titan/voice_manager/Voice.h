@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "titan/audio_core/DspMath.h"
+#include "titan/filters/StateVariableFilter.h"
 #include "titan/modulation/AdsrEnvelope.h"
 #include "titan/oscillators/VirtualAnalogOscillator.h"
 
@@ -21,6 +22,7 @@ public:
     {
         sampleRate_ = sampleRate;
         oscillator_.prepare(sampleRate);
+        filter_.prepare(sampleRate);
         envelope_.prepare(sampleRate);
     }
 
@@ -34,6 +36,10 @@ public:
         envelope_.setParameters(params);
     }
 
+    void setFilterCutoff(double cutoffHz) noexcept { filter_.setCutoff(cutoffHz); }
+    void setFilterResonance(double resonance) noexcept { filter_.setResonance(resonance); }
+    void setFilterMode(filters::StateVariableFilter::Mode mode) noexcept { filter_.setMode(mode); }
+
     /// Start a note. `concertPitch` allows global tuning to be applied.
     void startNote(int midiNote, float velocity, double concertPitch,
                    std::uint32_t startOrder) noexcept
@@ -43,6 +49,7 @@ public:
         startOrder_ = startOrder;
         oscillator_.setFrequency(audio_core::midiNoteToFrequency(midiNote, concertPitch));
         oscillator_.reset();
+        filter_.reset();
         envelope_.reset();
         envelope_.noteOn();
     }
@@ -64,7 +71,8 @@ public:
         {
             const float env = envelope_.getNextValue();
             const float osc = oscillator_.processSample();
-            buffer[i] += osc * env * velocity_;
+            const float filtered = filter_.processSample(osc);
+            buffer[i] += filtered * env * velocity_;
         }
     }
 
@@ -85,6 +93,7 @@ private:
     std::uint32_t startOrder_ = 0;
 
     oscillators::VirtualAnalogOscillator oscillator_;
+    filters::StateVariableFilter         filter_;
     modulation::AdsrEnvelope             envelope_;
 };
 } // namespace titan::voice_manager

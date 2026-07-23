@@ -5,6 +5,7 @@ add_executable(titan_tests
     AudioCoreTests.cpp
     OscillatorTests.cpp
     EnvelopeTests.cpp
+    FilterTests.cpp
     VoiceManagerTests.cpp
 )
 
@@ -14,6 +15,7 @@ target_link_libraries(titan_tests PRIVATE
     titan::audio_core
     titan::oscillator_engines
     titan::modulation_system
+    titan::filter_modules
     titan::voice_manager
 )
 

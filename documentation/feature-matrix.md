@@ -21,7 +21,8 @@ Legend: ✅ done · 🟡 partial · ⬜ planned
 | Voices | Preallocated pool, voice stealing | R-SYN-9, R-ENG-2 | 1 | ✅ |
 | Voices | 128 simultaneous voices | R-SYN-9 | 1 | ✅ |
 | Voices | Scalable polyphony to 512 by quality mode | R-SYN-9 | 4 | ⬜ |
-| Filters | Ladder / SVF / multimode filter modules | R-SYN-8 | 2 | ⬜ |
+| Filters | State-variable filter (LP/HP/BP/Notch, TPT) | R-SYN-8 | 2 | ✅ |
+| Filters | Ladder / multimode / per-layer filter routing | R-SYN-8 | 2 | ⬜ |
 | Mod | ADSR amplitude envelope | R-MOD-1 | 1 | ✅ |
 | Mod | RT-safe parameter smoothing | R-ENG-2 | 1 | ✅ |
 | Mod | Modulation matrix (target 64 slots) | R-MOD-7 | 3 | ⬜ |

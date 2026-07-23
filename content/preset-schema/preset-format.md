@@ -49,7 +49,7 @@ array shape is future-proof for the ≥16-layer target, R-SYN-4):
   "id": 0,
   "oscillators": [ /* Oscillator */ ],
   "envelope": { /* AdsrEnvelope */ },   // amplitude envelope (implemented)
-  "filter": null,                        // reserved (R-SYN-8)
+  "filter": { /* Filter */ },            // state-variable filter (implemented)
   "keyZone": { "low": 0, "high": 127 }, // reserved (R-SYN-7)
   "pan": 0.0,                            // reserved
   "tuning": 0.0                          // reserved, semitones
@@ -71,6 +71,16 @@ array shape is future-proof for the ≥16-layer target, R-SYN-4):
 
 ```jsonc
 { "attack": 0.01, "decay": 0.10, "sustain": 0.80, "release": 0.20 }
+```
+
+**Filter** (all implemented):
+
+```jsonc
+{
+  "type": "lowpass",   // lowpass|highpass|bandpass|notch
+  "cutoff": 20000.0,   // Hz, 20 .. 20000
+  "resonance": 0.0     // 0 .. 1 (1 approaches self-oscillation)
+}
 ```
 
 ### `sequencing`, `dependencies`, `integrity` (reserved)

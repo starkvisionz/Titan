@@ -1,11 +1,19 @@
 # Filter Modules
 
-**Status: placeholder (not yet implemented).**
+**Status: partial — one filter implemented.**
 
-Ladder, state-variable, and multimode filters with per-layer routing (R-SYN-8). Phase 2.
+Per-voice/per-layer filters (requirement R-SYN-8). Pure C++20, framework-
+independent, real-time safe.
 
-This directory is part of the TITAN architecture (see the product plan §6.1 and
-[`documentation/requirements-spec.md`](../../documentation/requirements-spec.md)).
-Code lands here in the phase noted above; until then this README documents the
-module's intended responsibility. See
+Implemented:
+- **`StateVariableFilter`** — a topology-preserving-transform (TPT / Cytomic)
+  state-variable filter with low-pass, high-pass, band-pass, and notch modes,
+  configurable cutoff and resonance. Stable across the frequency range and cheap
+  enough to run per voice. Implements the `IFilter` interface.
+
+Planned (later phases): ladder filter, comb/formant filters, per-layer serial/
+parallel filter routing, filter drive/saturation.
+
+All filters implement `titan::filters::IFilter` so the voice signal path and the
+future routing graph can host any of them interchangeably. See
 [`documentation/feature-matrix.md`](../../documentation/feature-matrix.md) for status.

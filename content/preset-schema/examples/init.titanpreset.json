@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "metadata": {
+    "name": "Init Saw",
+    "author": "Starkvisionz",
+    "category": "Template",
+    "tags": ["init", "basic", "virtual-analog"],
+    "description": "Default initialization preset: one PolyBLEP saw with a gentle ADSR. Matches the parameters exposed by the foundation build.",
+    "bpm": null,
+    "key": null,
+    "rating": 0
+  },
+  "engine": {
+    "masterGain": 0.7,
+    "concertPitch": 440.0,
+    "layers": [
+      {
+        "id": 0,
+        "oscillators": [
+          {
+            "engineType": "virtual-analog",
+            "waveform": "saw",
+            "level": 1.0,
+            "detune": 0.0
+          }
+        ],
+        "envelope": {
+          "attack": 0.01,
+          "decay": 0.10,
+          "sustain": 0.80,
+          "release": 0.20
+        },
+        "filter": {
+          "type": "lowpass",
+          "cutoff": 20000.0,
+          "resonance": 0.0
+        },
+        "keyZone": { "low": 0, "high": 127 },
+        "pan": 0.0,
+        "tuning": 0.0
+      }
+    ]
+  },
+  "sequencing": {},
+  "dependencies": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "value": ""
+  }
+}

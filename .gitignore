@@ -1,0 +1,43 @@
+# Build output
+build/
+build-*/
+cmake-build-*/
+out/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.cmake.tmp
+_deps/
+
+# JUCE fetched sources (pulled via FetchContent)
+JUCE/
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.xcodeproj/
+*.sln
+*.vcxproj*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.vst3
+*.component
+*.exe
+
+# Misc
+*.log

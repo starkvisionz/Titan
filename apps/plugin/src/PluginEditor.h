@@ -38,6 +38,8 @@ private:
     juce::Label    waveformLabel_;
     juce::ComboBox filterTypeBox_;
     juce::Label    filterTypeLabel_;
+    juce::ComboBox lfoWaveBox_;
+    juce::Label    lfoWaveLabel_;
 
     LabelledSlider attack_;
     LabelledSlider decay_;
@@ -45,16 +47,23 @@ private:
     LabelledSlider release_;
     LabelledSlider cutoff_;
     LabelledSlider resonance_;
+    LabelledSlider lfoRate_;
+    LabelledSlider lfoCutoff_;
+    LabelledSlider lfoPitch_;
     LabelledSlider gain_;
 
     std::unique_ptr<ComboAttachment>  waveformAttachment_;
     std::unique_ptr<ComboAttachment>  filterTypeAttachment_;
+    std::unique_ptr<ComboAttachment>  lfoWaveAttachment_;
     std::unique_ptr<SliderAttachment> attackAttachment_;
     std::unique_ptr<SliderAttachment> decayAttachment_;
     std::unique_ptr<SliderAttachment> sustainAttachment_;
     std::unique_ptr<SliderAttachment> releaseAttachment_;
     std::unique_ptr<SliderAttachment> cutoffAttachment_;
     std::unique_ptr<SliderAttachment> resonanceAttachment_;
+    std::unique_ptr<SliderAttachment> lfoRateAttachment_;
+    std::unique_ptr<SliderAttachment> lfoCutoffAttachment_;
+    std::unique_ptr<SliderAttachment> lfoPitchAttachment_;
     std::unique_ptr<SliderAttachment> gainAttachment_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TitanAudioProcessorEditor)

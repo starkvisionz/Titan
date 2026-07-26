@@ -5,9 +5,10 @@ namespace titan::plugin
 namespace
 {
 constexpr int kWidth        = 720;
-constexpr int kHeight       = 260;
-constexpr int kMargin       = 16;
-constexpr int kHeaderHeight = 48;
+constexpr int kHeight        = 380;
+constexpr int kMargin        = 16;
+constexpr int kHeaderHeight  = 48;
+constexpr int kLabelHeight   = 18;
 } // namespace
 
 TitanAudioProcessorEditor::TitanAudioProcessorEditor(TitanAudioProcessor& processor)
@@ -38,12 +39,24 @@ TitanAudioProcessorEditor::TitanAudioProcessorEditor(TitanAudioProcessor& proces
     filterTypeAttachment_ = std::make_unique<ComboAttachment>(
         apvts, TitanAudioProcessor::kParamFilterType, filterTypeBox_);
 
+    lfoWaveLabel_.setText("LFO", juce::dontSendNotification);
+    lfoWaveLabel_.setJustificationType(juce::Justification::centred);
+    addAndMakeVisible(lfoWaveLabel_);
+
+    lfoWaveBox_.addItemList({"Sine", "Triangle", "Saw", "Square", "S&H"}, 1);
+    addAndMakeVisible(lfoWaveBox_);
+    lfoWaveAttachment_ = std::make_unique<ComboAttachment>(
+        apvts, TitanAudioProcessor::kParamLfoWave, lfoWaveBox_);
+
     configureRotary(attack_, "Attack");
     configureRotary(decay_, "Decay");
     configureRotary(sustain_, "Sustain");
     configureRotary(release_, "Release");
     configureRotary(cutoff_, "Cutoff");
     configureRotary(resonance_, "Reso");
+    configureRotary(lfoRate_, "LFO Rate");
+    configureRotary(lfoCutoff_, "LFO>Cut");
+    configureRotary(lfoPitch_, "LFO>Pitch");
     configureRotary(gain_, "Gain");
 
     attackAttachment_    = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamAttack, attack_.slider);
@@ -52,6 +65,9 @@ TitanAudioProcessorEditor::TitanAudioProcessorEditor(TitanAudioProcessor& proces
     releaseAttachment_   = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamRelease, release_.slider);
     cutoffAttachment_    = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamCutoff, cutoff_.slider);
     resonanceAttachment_ = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamResonance, resonance_.slider);
+    lfoRateAttachment_   = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamLfoRate, lfoRate_.slider);
+    lfoCutoffAttachment_ = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamLfoCutoff, lfoCutoff_.slider);
+    lfoPitchAttachment_  = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamLfoPitch, lfoPitch_.slider);
     gainAttachment_      = std::make_unique<SliderAttachment>(apvts, TitanAudioProcessor::kParamGain, gain_.slider);
 
     setSize(kWidth, kHeight);
@@ -79,30 +95,45 @@ void TitanAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds().reduced(kMargin);
 
+    // Header: title on the left, three selectors (Osc / Filter / LFO) filling
+    // the rest in equal thirds.
     auto header = area.removeFromTop(kHeaderHeight);
-    titleLabel_.setBounds(header.removeFromLeft(120));
+    titleLabel_.setBounds(header.removeFromLeft(110));
 
-    // Filter selector on the right of the header, waveform selector next to it.
-    auto filterArea = header.removeFromRight(180);
-    filterTypeLabel_.setBounds(filterArea.removeFromLeft(50));
-    filterTypeBox_.setBounds(filterArea.reduced(4, 8));
-
-    auto waveformArea = header.removeFromRight(200);
-    waveformLabel_.setBounds(waveformArea.removeFromLeft(80));
-    waveformBox_.setBounds(waveformArea.reduced(4, 8));
+    struct Selector { juce::Label* label; juce::ComboBox* box; };
+    Selector selectors[] = {
+        {&waveformLabel_,   &waveformBox_},
+        {&filterTypeLabel_, &filterTypeBox_},
+        {&lfoWaveLabel_,    &lfoWaveBox_},
+    };
+    const int selWidth = header.getWidth() / 3;
+    for (auto& s : selectors)
+    {
+        auto cell = header.removeFromLeft(selWidth);
+        s.label->setBounds(cell.removeFromLeft(52));
+        s.box->setBounds(cell.reduced(4, 8));
+    }
 
     area.removeFromTop(kMargin);
 
-    // Seven equal columns: A, D, S, R, Cutoff, Reso, Gain.
-    LabelledSlider* controls[] = {&attack_, &decay_, &sustain_, &release_,
-                                  &cutoff_, &resonance_, &gain_};
-    const int columnWidth = area.getWidth() / 7;
+    // Two rows of knobs. Row 1: amp envelope + filter. Row 2: LFO + output.
+    LabelledSlider* row1[] = {&attack_, &decay_, &sustain_, &release_, &cutoff_, &resonance_};
+    LabelledSlider* row2[] = {&lfoRate_, &lfoCutoff_, &lfoPitch_, &gain_};
 
-    for (auto* control : controls)
+    const int rowHeight = area.getHeight() / 2;
+
+    auto layoutRow = [](juce::Rectangle<int> row, LabelledSlider** controls, int count)
     {
-        auto column = area.removeFromLeft(columnWidth);
-        control->label.setBounds(column.removeFromTop(18));
-        control->slider.setBounds(column.reduced(4));
-    }
+        const int columnWidth = row.getWidth() / count;
+        for (int i = 0; i < count; ++i)
+        {
+            auto column = row.removeFromLeft(columnWidth);
+            controls[i]->label.setBounds(column.removeFromTop(kLabelHeight));
+            controls[i]->slider.setBounds(column.reduced(4));
+        }
+    };
+
+    layoutRow(area.removeFromTop(rowHeight), row1, 6);
+    layoutRow(area, row2, 4);
 }
 } // namespace titan::plugin

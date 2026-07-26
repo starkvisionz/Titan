@@ -35,6 +35,16 @@
           "cutoff": 20000.0,
           "resonance": 0.0
         },
+        "modulation": {
+          "lfo": {
+            "waveform": "sine",
+            "rate": 2.0
+          },
+          "routing": {
+            "lfoToCutoff": 0.0,
+            "lfoToPitch": 0.0
+          }
+        },
         "keyZone": { "low": 0, "high": 127 },
         "pan": 0.0,
         "tuning": 0.0

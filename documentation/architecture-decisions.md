@@ -103,3 +103,28 @@ PolyBLAMP band-limiting is tracked in the feature matrix as a Phase 2 item.
 
 **Consequences.** Correct, bounded output now; a known, documented quality
 refinement later, rather than a subtly broken oscillator shipped as "done".
+
+---
+
+## ADR-0006 — LFO modulation: control-rate updates, hard-wired routings first
+
+**Status:** Accepted.
+
+**Context.** The first modulation source beyond the amplitude envelope is a
+per-voice LFO (R-MOD-6). Two questions: how often to recompute modulated
+coefficients on the audio thread, and whether to build the generic 64-slot
+modulation matrix (R-MOD-7) now.
+
+**Decision.** The LFO advances every sample (cheap phase increment) but its
+value is *applied* to destinations at a **control rate** (every 16 samples),
+because recomputing filter/oscillator coefficients — `tan`, `pow` — per sample
+per voice is needlessly expensive for a sub-audio modulator. Rather than the
+full matrix, ship **two hard-wired routings** — LFO→cutoff (octaves) and
+LFO→pitch (semitones/vibrato) — exposed as depth parameters. The generic matrix
+stays a Phase 3 item.
+
+**Consequences.** Musical modulation (filter wobble, vibrato) at negligible CPU
+cost, retriggered per note. The control-rate granularity is inaudible for LFO
+rates but would be too coarse for audio-rate modulation, which the future matrix
+will handle per-sample where needed. The preset format already nests these under
+a `modulation` object so they migrate cleanly into the matrix later.

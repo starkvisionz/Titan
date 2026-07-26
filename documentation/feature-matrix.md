@@ -25,8 +25,10 @@ Legend: ✅ done · 🟡 partial · ⬜ planned
 | Filters | Ladder / multimode / per-layer filter routing | R-SYN-8 | 2 | ⬜ |
 | Mod | ADSR amplitude envelope | R-MOD-1 | 1 | ✅ |
 | Mod | RT-safe parameter smoothing | R-ENG-2 | 1 | ✅ |
-| Mod | Modulation matrix (target 64 slots) | R-MOD-7 | 3 | ⬜ |
-| Mod | Macros (8), LFOs (8), MSEGs, random, step seq | R-MOD-5/6/11 | 3 | ⬜ |
+| Mod | LFO source (sine/tri/saw/square/S&H), per-voice | R-MOD-6 | 2 | ✅ |
+| Mod | LFO routing → filter cutoff + pitch (vibrato) | R-MOD-4/9 | 2 | ✅ |
+| Mod | Generic modulation matrix (target 64 slots) | R-MOD-7 | 3 | ⬜ |
+| Mod | Macros (8), more LFOs (8), MSEGs, random, step seq | R-MOD-5/11 | 3 | ⬜ |
 | Mod | MPE / MIDI 2.0 / poly aftertouch | R-MOD-11 | 3 | ⬜ |
 | Mod | Modulation visualization | R-MOD-10 | 4 | ⬜ |
 | Perf | Pitch bend, portamento, vibrato | R-MOD-2/3/4 | 2 | ⬜ |

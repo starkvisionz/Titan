@@ -35,6 +35,21 @@ FilterMode filterModeFromChoice(int choice) noexcept
         default: return FilterMode::LowPass;
     }
 }
+
+using LfoWave = modulation::Lfo::Waveform;
+
+LfoWave lfoWaveFromChoice(int choice) noexcept
+{
+    switch (choice)
+    {
+        case 0:  return LfoWave::Sine;
+        case 1:  return LfoWave::Triangle;
+        case 2:  return LfoWave::Saw;
+        case 3:  return LfoWave::Square;
+        case 4:  return LfoWave::SampleHold;
+        default: return LfoWave::Sine;
+    }
+}
 } // namespace
 
 TitanAudioProcessor::TitanAudioProcessor()
@@ -75,6 +90,22 @@ juce::AudioProcessorValueTreeState::ParameterLayout TitanAudioProcessor::createP
     layout.add(std::make_unique<AudioParameterFloat>(
         ParameterID{kParamResonance, 1}, "Resonance",
         NormalisableRange<float>(0.0f, 1.0f, 0.0f), 0.0f));
+
+    layout.add(std::make_unique<AudioParameterChoice>(
+        ParameterID{kParamLfoWave, 1}, "LFO Wave",
+        StringArray{"Sine", "Triangle", "Saw", "Square", "S&H"}, 0));
+    // LFO rate 0.01 .. 20 Hz on a logarithmic taper.
+    layout.add(std::make_unique<AudioParameterFloat>(
+        ParameterID{kParamLfoRate, 1}, "LFO Rate",
+        NormalisableRange<float>(0.01f, 20.0f, 0.0f, 0.3f), 2.0f));
+    // LFO -> cutoff depth, in octaves (bipolar swing around the base cutoff).
+    layout.add(std::make_unique<AudioParameterFloat>(
+        ParameterID{kParamLfoCutoff, 1}, "LFO>Cutoff",
+        NormalisableRange<float>(0.0f, 4.0f, 0.0f), 0.0f));
+    // LFO -> pitch depth, in semitones (vibrato).
+    layout.add(std::make_unique<AudioParameterFloat>(
+        ParameterID{kParamLfoPitch, 1}, "LFO>Pitch",
+        NormalisableRange<float>(0.0f, 12.0f, 0.0f), 0.0f));
 
     layout.add(std::make_unique<AudioParameterFloat>(
         ParameterID{kParamGain, 1}, "Master Gain",
@@ -120,6 +151,13 @@ void TitanAudioProcessor::pushParametersToEngine()
     voiceManager_.setFilterMode(filterModeFromChoice(filterChoice));
     voiceManager_.setFilterCutoff(apvts_.getRawParameterValue(kParamCutoff)->load());
     voiceManager_.setFilterResonance(apvts_.getRawParameterValue(kParamResonance)->load());
+
+    const int lfoChoice =
+        static_cast<int>(apvts_.getRawParameterValue(kParamLfoWave)->load());
+    voiceManager_.setLfoWaveform(lfoWaveFromChoice(lfoChoice));
+    voiceManager_.setLfoRate(apvts_.getRawParameterValue(kParamLfoRate)->load());
+    voiceManager_.setCutoffModDepthOctaves(apvts_.getRawParameterValue(kParamLfoCutoff)->load());
+    voiceManager_.setPitchModDepthSemitones(apvts_.getRawParameterValue(kParamLfoPitch)->load());
 }
 
 void TitanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,

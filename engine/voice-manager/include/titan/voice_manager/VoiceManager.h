@@ -24,6 +24,7 @@ public:
     {
         sampleRate_ = sampleRate;
         nextStartOrder_ = 0;
+        std::uint32_t seed = 0x9E3779B9u;
         for (auto& voice : voices_)
         {
             voice.prepare(sampleRate);
@@ -32,6 +33,12 @@ public:
             voice.setFilterCutoff(filterCutoff_);
             voice.setFilterResonance(filterResonance_);
             voice.setFilterMode(filterMode_);
+            voice.setLfoRate(lfoRate_);
+            voice.setLfoWaveform(lfoWaveform_);
+            voice.setCutoffModDepthOctaves(cutoffModOctaves_);
+            voice.setPitchModDepthSemitones(pitchModSemitones_);
+            voice.setLfoSeed(seed); // distinct S&H stream per voice
+            seed += 0x9E3779B9u;
         }
     }
 
@@ -70,6 +77,34 @@ public:
         filterMode_ = mode;
         for (auto& voice : voices_)
             voice.setFilterMode(mode);
+    }
+
+    void setLfoRate(double rateHz) noexcept
+    {
+        lfoRate_ = rateHz;
+        for (auto& voice : voices_)
+            voice.setLfoRate(rateHz);
+    }
+
+    void setLfoWaveform(modulation::Lfo::Waveform wf) noexcept
+    {
+        lfoWaveform_ = wf;
+        for (auto& voice : voices_)
+            voice.setLfoWaveform(wf);
+    }
+
+    void setCutoffModDepthOctaves(double octaves) noexcept
+    {
+        cutoffModOctaves_ = octaves;
+        for (auto& voice : voices_)
+            voice.setCutoffModDepthOctaves(octaves);
+    }
+
+    void setPitchModDepthSemitones(double semitones) noexcept
+    {
+        pitchModSemitones_ = semitones;
+        for (auto& voice : voices_)
+            voice.setPitchModDepthSemitones(semitones);
     }
 
     /// Start a note, allocating (or stealing) a voice. RT-safe.
@@ -161,6 +196,11 @@ private:
     double filterResonance_ = 0.0;
     filters::StateVariableFilter::Mode filterMode_ =
         filters::StateVariableFilter::Mode::LowPass;
+
+    double lfoRate_          = 1.0;
+    double cutoffModOctaves_ = 0.0;
+    double pitchModSemitones_ = 0.0;
+    modulation::Lfo::Waveform lfoWaveform_ = modulation::Lfo::Waveform::Sine;
 
     std::array<Voice, MaxVoices> voices_{};
 };

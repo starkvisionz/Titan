@@ -4,6 +4,7 @@
 
 #include "titan/audio_core/SmoothedValue.h"
 #include "titan/filters/StateVariableFilter.h"
+#include "titan/modulation/Lfo.h"
 #include "titan/oscillators/VirtualAnalogOscillator.h"
 #include "titan/voice_manager/VoiceManager.h"
 
@@ -56,6 +57,10 @@ public:
     static constexpr const char* kParamFilterType = "filterType";
     static constexpr const char* kParamCutoff     = "cutoff";
     static constexpr const char* kParamResonance  = "resonance";
+    static constexpr const char* kParamLfoWave    = "lfoWave";
+    static constexpr const char* kParamLfoRate    = "lfoRate";
+    static constexpr const char* kParamLfoCutoff  = "lfoToCutoff";
+    static constexpr const char* kParamLfoPitch   = "lfoToPitch";
 
 private:
     juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();

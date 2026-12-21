@@ -88,6 +88,32 @@ TITAN_TEST(voiceManager_stealsWhenPoolExhausted)
     CHECK(vm.countActiveVoices() == 4);
 }
 
+TITAN_TEST(voiceManager_lfoPitchModulationChangesOutput)
+{
+    // Render the same note twice: once dry, once with a strong LFO->pitch
+    // (vibrato) routing. The buffers must differ, proving modulation is wired.
+    auto renderNote = [](double pitchDepthSemis) {
+        voice_manager::VoiceManagerT<8> vm;
+        vm.prepare(48000.0);
+        vm.setEnvelopeParameters(fastEnv());
+        vm.setLfoWaveform(modulation::Lfo::Waveform::Sine);
+        vm.setLfoRate(6.0);
+        vm.setPitchModDepthSemitones(pitchDepthSemis);
+        vm.noteOn(60, 1.0f);
+        std::vector<float> buf(2048, 0.0f);
+        vm.renderAdding(buf.data(), 2048);
+        return buf;
+    };
+
+    const std::vector<float> dry = renderNote(0.0);
+    const std::vector<float> wet = renderNote(2.0);
+
+    double diff = 0.0;
+    for (std::size_t i = 0; i < dry.size(); ++i)
+        diff += std::fabs(dry[i] - wet[i]);
+    CHECK(diff > 1.0); // clearly different signals
+}
+
 TITAN_TEST(voiceManager_allNotesOffClears)
 {
     voice_manager::VoiceManagerT<8> vm;

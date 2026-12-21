@@ -5,6 +5,7 @@
 #include "titan/audio_core/DspMath.h"
 #include "titan/filters/StateVariableFilter.h"
 #include "titan/modulation/AdsrEnvelope.h"
+#include "titan/modulation/Lfo.h"
 #include "titan/oscillators/VirtualAnalogOscillator.h"
 
 namespace titan::voice_manager
@@ -24,6 +25,7 @@ public:
         oscillator_.prepare(sampleRate);
         filter_.prepare(sampleRate);
         envelope_.prepare(sampleRate);
+        lfo_.prepare(sampleRate);
     }
 
     void setWaveform(oscillators::VirtualAnalogOscillator::Waveform waveform) noexcept
@@ -36,9 +38,23 @@ public:
         envelope_.setParameters(params);
     }
 
-    void setFilterCutoff(double cutoffHz) noexcept { filter_.setCutoff(cutoffHz); }
+    /// Sets the *base* (unmodulated) cutoff. The LFO modulates around this.
+    void setFilterCutoff(double cutoffHz) noexcept
+    {
+        baseCutoffHz_ = cutoffHz;
+        filter_.setCutoff(cutoffHz);
+    }
     void setFilterResonance(double resonance) noexcept { filter_.setResonance(resonance); }
     void setFilterMode(filters::StateVariableFilter::Mode mode) noexcept { filter_.setMode(mode); }
+
+    void setLfoRate(double rateHz) noexcept { lfo_.setRate(rateHz); }
+    void setLfoWaveform(modulation::Lfo::Waveform wf) noexcept { lfo_.setWaveform(wf); }
+    void setLfoSeed(std::uint32_t seed) noexcept { lfo_.setSeed(seed); }
+
+    /// Depth of LFO -> filter cutoff modulation, in octaves (bipolar).
+    void setCutoffModDepthOctaves(double octaves) noexcept { cutoffModOctaves_ = octaves; }
+    /// Depth of LFO -> pitch modulation, in semitones (bipolar) — i.e. vibrato.
+    void setPitchModDepthSemitones(double semitones) noexcept { pitchModSemitones_ = semitones; }
 
     /// Start a note. `concertPitch` allows global tuning to be applied.
     void startNote(int midiNote, float velocity, double concertPitch,
@@ -47,9 +63,12 @@ public:
         midiNote_ = midiNote;
         velocity_ = audio_core::clamp(velocity, 0.0f, 1.0f);
         startOrder_ = startOrder;
-        oscillator_.setFrequency(audio_core::midiNoteToFrequency(midiNote, concertPitch));
+        baseFrequencyHz_ = audio_core::midiNoteToFrequency(midiNote, concertPitch);
+        oscillator_.setFrequency(baseFrequencyHz_);
         oscillator_.reset();
         filter_.reset();
+        filter_.setCutoff(baseCutoffHz_);
+        lfo_.reset(); // retrigger the LFO per note
         envelope_.reset();
         envelope_.noteOn();
     }
@@ -69,6 +88,14 @@ public:
 
         for (int i = 0; i < numSamples; ++i)
         {
+            // Advance the LFO every sample (cheap) but apply its modulation at a
+            // control rate (every kModBlock samples) so we recompute filter/osc
+            // coefficients infrequently — the LFO is sub-audio so this is
+            // inaudible and keeps the hot path cheap.
+            const float lfo = lfo_.getNextValue();
+            if ((i % kModBlock) == 0)
+                applyModulation(lfo);
+
             const float env = envelope_.getNextValue();
             const float osc = oscillator_.processSample();
             const float filtered = filter_.processSample(osc);
@@ -87,13 +114,37 @@ public:
     }
 
 private:
+    /// Control-rate for modulation coefficient updates, in samples.
+    static constexpr int kModBlock = 16;
+
+    /// Apply the current LFO value to modulated destinations. RT-safe.
+    void applyModulation(float lfo) noexcept
+    {
+        if (cutoffModOctaves_ != 0.0)
+        {
+            const double cutoff = baseCutoffHz_ * std::pow(2.0, lfo * cutoffModOctaves_);
+            filter_.setCutoff(cutoff);
+        }
+        if (pitchModSemitones_ != 0.0)
+        {
+            const double freq = baseFrequencyHz_ * std::pow(2.0, lfo * pitchModSemitones_ / 12.0);
+            oscillator_.setFrequency(freq);
+        }
+    }
+
     double sampleRate_ = 44100.0;
     int    midiNote_   = -1;
     float  velocity_   = 0.0f;
     std::uint32_t startOrder_ = 0;
 
+    double baseCutoffHz_      = 20000.0;
+    double baseFrequencyHz_   = 440.0;
+    double cutoffModOctaves_  = 0.0;
+    double pitchModSemitones_ = 0.0;
+
     oscillators::VirtualAnalogOscillator oscillator_;
     filters::StateVariableFilter         filter_;
     modulation::AdsrEnvelope             envelope_;
+    modulation::Lfo                      lfo_;
 };
 } // namespace titan::voice_manager

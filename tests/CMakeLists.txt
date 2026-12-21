@@ -5,6 +5,7 @@ add_executable(titan_tests
     AudioCoreTests.cpp
     OscillatorTests.cpp
     EnvelopeTests.cpp
+    LfoTests.cpp
     FilterTests.cpp
     VoiceManagerTests.cpp
 )

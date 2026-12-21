@@ -1,5 +1,6 @@
 #include "titan/modulation/AdsrEnvelope.h"
 #include "titan/modulation/IModulationSource.h"
+#include "titan/modulation/Lfo.h"
 
 namespace titan::modulation
 {

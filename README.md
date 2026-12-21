@@ -21,11 +21,13 @@ interface. The long-term product vision is captured in
   - `audio-core` — DSP math, RT-safe parameter smoothing.
   - `oscillator-engines` — PolyBLEP band-limited virtual-analog oscillator
     (sine / saw / square / triangle).
-  - `modulation-system` — ADSR envelope.
+  - `modulation-system` — ADSR envelope and a per-voice LFO
+    (sine / triangle / saw / square / sample-and-hold).
   - `filter-modules` — TPT state-variable filter (low/high/band-pass, notch)
     with cutoff and resonance.
   - `voice-manager` — 128-voice preallocated polyphonic pool with voice
-    stealing; allocation-free render path (osc → filter → amp envelope).
+    stealing; allocation-free render path (osc → filter → amp envelope), with
+    the LFO routed to filter cutoff and pitch (vibrato).
 - **Plugin** (`apps/plugin/`) — a JUCE `AudioProcessor` (VST3 + Standalone) that
   bridges the engine to a host, with host-automatable parameters (waveform,
   ADSR, master gain) and DAW session state recall.
@@ -89,6 +91,7 @@ libfreetype6-dev libfontconfig1-dev libasound2-dev` before configuring.
    `%CommonProgramFiles%\VST3` on Windows) — or set `COPY_PLUGIN_AFTER_BUILD`.
 3. Load TITAN on an instrument track and play: you should hear an anti-aliased
    saw through the filter, shaped by the ADSR. Sweep the cutoff and resonance,
+   dial in the LFO (try LFO→Cutoff for filter wobble or LFO→Pitch for vibrato),
    automate the master gain and ADSR params; save and reload the project to
    confirm state recall.
 
